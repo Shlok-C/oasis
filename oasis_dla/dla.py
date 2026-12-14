@@ -70,4 +70,6 @@ def compute_annihilator(dla):
 
 def compute_algebra_complement(ann):
     pass
-#
+
+def g_purity(g, H):
+    pass

@@ -16,3 +16,6 @@ __pycache__/
 
 # C++ build artifacts
 dla_compute/build/
+
+# local video project
+1M Video/

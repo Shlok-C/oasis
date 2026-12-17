@@ -1,4 +1,5 @@
 import numpy as np
+import scipy as sp
 
 
 def linear_indep(*mats: np.ndarray) -> bool:
@@ -65,11 +66,22 @@ def construct_dla(generators):
 
     return S
 
-def compute_annihilator(dla):
-    pass
+def compute_annihilator(g, ρ):
+    M = np.column_stack([G @ ρ for G in g])
+
+    nullspace = sp.linalg.null_space(M)
+
+    basis = [sum(c * G for c, G in zip(nullspace[:, k], g)) for k in range(nullspace.shape[1])]
+    return basis
+
 
 def compute_algebra_complement(ann):
     pass
 
 def g_purity(g, H):
-    pass
+    g_purity = 0
+
+    for B in g:
+        g_purity += abs(inner_product(B, H))**2
+
+    return g_purity

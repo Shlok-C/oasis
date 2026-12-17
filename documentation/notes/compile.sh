@@ -6,6 +6,7 @@ for file in src/*; do
         name="${filename%.*}"
         echo "$file ->" "$name".pdf
         
-        typst compile "$file" out/"$name.pdf"
+        # root at repo top so docs can pull in plots from other folders (e.g. vqls/plots)
+        typst compile --root ../.. "$file" out/"$name.pdf"
     fi
 done

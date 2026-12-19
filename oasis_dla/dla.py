@@ -75,7 +75,7 @@ def compute_annihilator(g, ρ):
     return basis
 
 
-def compute_algebra_complement(ann):
+def orthogonal_algebra(a):
     pass
 
 def g_purity(g, H):

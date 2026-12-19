@@ -1,5 +1,5 @@
 import numpy as np
-from .quantum_info import I, X, Y, Z, H
+from .quantum_info import *
 import qiskit
 
 # I = np.array([[1, 0], [0, 1]], dtype=complex)
@@ -9,22 +9,24 @@ import qiskit
 # H = np.array([[1, 1], [1, -1]], dtype=complex) / np.sqrt(2)
 
 SINGLE_QUBIT_GENERATORS = {
-    # 'x': X,
-    # 'y': Y,
-    # 'z': Z,
-    'rx': (-1j/2) * X,
-    'ry': (-1j/2) * Y,
-    'rz': (-1j/2) * Z,
-    # 'h': (1j) * (X-Z),s
+    'rx': X,
+    'ry': Y,
+    'rz': Z,
+}
+
+SINGLE_QUBIT_MATRICES = {
+    'h': H
+}
+
+TWO_QUBIT_MATRICES = {
+    'cx': CX,
+    'cz': CZ
 }
 
 TWO_QUBIT_GENERATORS = {
-    'rxx': (X, X),
-    'ryy': (Y, Y),
-    'rzz': (Z, Z),
-    # 'cx': (Z, X),
-    # 'cnot': (Z, X),
-    # 'cz': (Z, Z),
+    'rxx': np.kron(X, X),
+    'ryy': np.kron(Y, Y),
+    'rzz': np.kron(Z, Z),
 }
 
 

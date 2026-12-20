@@ -4,6 +4,8 @@ import scipy as sp
 from functools import reduce
 from itertools import product
 
+import operator
+
 import qiskit
 
 # Pauli Matrices
@@ -53,19 +55,30 @@ def Pn(n_qubits):
 
 
 SINGLE_QUBIT_GENERATORS = {
-    'rx': "X",
-    'ry': "Y",
-    'rz': "Z",
+    'rx': X,
+    'ry': Y,
+    'rz': Z,
 }
 
 SINGLE_QUBIT_MATRICES = {
-    'h': "H"
+    'h': H
 }
 
-TWO_QUBIT_MATRICES = {
-    'cx': "CX",
-    'cz': "CZ"
-}
+def CONTROLLED_GATE(control, target, nq, U=X):
+
+    # controlled term
+    control_term = [I] * nq
+    control_term[control] = ketbra00
+    control_term = reduce(np.kron, control_term)
+
+    # target term
+    target_term = [I] * nq
+    target_term[control] = ketbra11
+    target_term[target] = U
+    target_term = reduce(np.kron, target_term)
+
+    return control_term + target_term
+
 
 TWO_QUBIT_GENERATORS = {
     'rxx': np.kron(X, X),

@@ -7,22 +7,45 @@ from qiskit.circuit import Parameter, ParameterVector
 
 class Ansatz:
 
-    def __init__(self, num_qubits, layers=1, type="HEA"):
+    def __init__(self, num_qubits, layers=1, type="HEA", rotation="ry", no_barrier=False):
         self.num_qubits = num_qubits
         self.type = type
         self.layers = layers
+        self._no_barrier = no_barrier
 
-        self.circuit = self.build_ansatz()
+        match type:
 
-    def build_ansatz(self):
+            case "HEA":
+                self.circuit = self.hardware_efficient(rotation)
+
+    def hardware_efficient(self, rotation="ry"):
         if self.type == "HEA":
-            ansatz = QuantumCircuit(self.num_qubits)
+            ansatz = QuantumCircuit(self.num_qubits)    
 
-            theta = ParameterVector("θ", self.layers * self.num_qubits)
+            rotation_layers = rotation.split(' ')
+            # print(rot_layers)
 
+            theta = ParameterVector("θ", self.layers * self.num_qubits * len(rotation_layers))
+
+            n = 0
             for layer in range(self.layers):
-                for qubit in range(self.num_qubits):
-
-                    ansatz.ry(theta[qubit + 1 * layer + 1], qubit)
-
+                # rotations
+                for rotation_layer in rotation_layers:
+                    for qubit in range(self.num_qubits):
+                        if "rx" in rotation_layer:
+                            ansatz.rx(theta[n], qubit) # self.num_qubits + (len(rotation) // 2) * layer + qubit
+                            n += 1  
+                        if "ry" in rotation_layer:    
+                            ansatz.ry(theta[n], qubit) # self.num_qubits * layer + qubit
+                            n += 1    
+                        if "rz" in rotation_layer:
+                            ansatz.rz(theta[n], qubit) # self.num_qubits + (len(rot) // 2) * layer + qubit
+                            n += 1   
+                # entangling gates
+                if self.num_qubits > 1:
+                    ansatz.cx(self.num_qubits-1, 0)
+                    for qubit in range(self.num_qubits - 1):
+                        ansatz.cx(qubit, qubit+1)
+                if not self._no_barrier: ansatz.barrier()
+        
         return ansatz

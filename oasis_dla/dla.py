@@ -76,6 +76,8 @@ def compute_annihilator(g, ρ):
 
 
 def orthogonal_algebra(a):
+    # get matrix of orthogonal actions
+    # same for annihilator?
     pass
 
 def g_purity(g, H):

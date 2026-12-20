@@ -53,18 +53,18 @@ def Pn(n_qubits):
 
 
 SINGLE_QUBIT_GENERATORS = {
-    'rx': X,
-    'ry': Y,
-    'rz': Z,
+    'rx': "X",
+    'ry': "Y",
+    'rz': "Z",
 }
 
 SINGLE_QUBIT_MATRICES = {
-    'h': H
+    'h': "H"
 }
 
 TWO_QUBIT_MATRICES = {
-    'cx': CX,
-    'cz': CZ
+    'cx': "CX",
+    'cz': "CZ"
 }
 
 TWO_QUBIT_GENERATORS = {
@@ -78,9 +78,9 @@ def extract_generators(circuit: qiskit.QuantumCircuit) -> list[np.ndarray]:
     n = circuit.num_qubits
     generators = []
 
-    for inst in circuit.data:
-        gate_name = inst.operation.name.lower()
-        qubits = [circuit.find_bit(q).index for q in inst.qubits]
+    for instruction in circuit.data:
+        gate_name = instruction.operation.name.lower()
+        qubits = [circuit.find_bit(q).index for q in instruction.qubits]
 
         if gate_name in SINGLE_QUBIT_GENERATORS:
             gen = SINGLE_QUBIT_GENERATORS[gate_name]

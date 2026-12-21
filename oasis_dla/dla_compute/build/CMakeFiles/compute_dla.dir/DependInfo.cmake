@@ -8,7 +8,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/mnt/c/Users/shlok/Desktop/oasis/dla_compute/src/compute_dla.cpp" "CMakeFiles/compute_dla.dir/src/compute_dla.cpp.o" "gcc" "CMakeFiles/compute_dla.dir/src/compute_dla.cpp.o.d"
+  "/mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute/src/compute_dla.cpp" "CMakeFiles/compute_dla.dir/src/compute_dla.cpp.o" "gcc" "CMakeFiles/compute_dla.dir/src/compute_dla.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

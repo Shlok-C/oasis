@@ -1,4 +1,4 @@
-# Install script for directory: /mnt/c/Users/shlok/Desktop/oasis/dla_compute
+# Install script for directory: /mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -50,5 +50,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/mnt/c/Users/shlok/Desktop/oasis/dla_compute/build/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute/build/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")

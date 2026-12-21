@@ -54,10 +54,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /mnt/c/Users/shlok/Desktop/oasis/dla_compute
+CMAKE_SOURCE_DIR = /mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /mnt/c/Users/shlok/Desktop/oasis/dla_compute/build
+CMAKE_BINARY_DIR = /mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute/build
 
 #=============================================================================
 # Directory level rules for the build root directory
@@ -81,14 +81,14 @@ clean: CMakeFiles/compute_dla.dir/clean
 CMakeFiles/compute_dla.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/compute_dla.dir/build.make CMakeFiles/compute_dla.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/compute_dla.dir/build.make CMakeFiles/compute_dla.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/mnt/c/Users/shlok/Desktop/oasis/dla_compute/build/CMakeFiles --progress-num=1,2 "Built target compute_dla"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute/build/CMakeFiles --progress-num=1,2 "Built target compute_dla"
 .PHONY : CMakeFiles/compute_dla.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/compute_dla.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/shlok/Desktop/oasis/dla_compute/build/CMakeFiles 2
+	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute/build/CMakeFiles 2
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/compute_dla.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/shlok/Desktop/oasis/dla_compute/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute/build/CMakeFiles 0
 .PHONY : CMakeFiles/compute_dla.dir/rule
 
 # Convenience name for target.

@@ -1,28 +1,27 @@
-#include <cudaq.h>
-#include <cudaq/algorithm.h>
-#include <cudaq/spin_op.h>
 
-#include <map>
-#include <string>
 
 #include <pybind11/pybind11.h>
-#include <pybind11/stl.h>
+#include <pybind11/eigen.h>
 
-#include <Eigen/Dense>
+#include <Eigen/Sparse>
+#include <complex>
 
 #include <iostream>
 
 namespace py = pybind11;
 
-using Eigen::MatrixXd;
+using SpMat2C = Eigen::SparseMatrix<std::complex<float>>;
 
-int main() {
-    MatrixXd m(2, 2);
+SpMat2C matmul(const SpMat2C& A, const SpMat2C& B) {
+    if (A.rows() != B.rows()) {
+        throw std::invalid_argument("matrix dimensions must be compatible");
+    }
 
-    m(0, 0) = 1;
-    m(0, 1) = 2;
-    m(1, 0) = 3;
-    m(1, 1) = 4;
+    return A * B;
+}
 
-    std::cout << m << std::endl;
+PYBIND11_MODULE(compute_dla, m) {
+    m.doc() = "pybind11 matrix multiplication example";
+
+    m.def("matmul", &matmul, py::arg("A"), py::arg("B"));
 }

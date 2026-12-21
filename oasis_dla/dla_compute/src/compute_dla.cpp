@@ -8,29 +8,21 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include <Eigen/Dense>
+
 #include <iostream>
 
 namespace py = pybind11;
 
-__qpu__ void bell_kernel(int n_qubits) {
-    cudaq::qvector q(n_qubits);
-    h(q[0]);
-    for (int i = 0; i < n_qubits - 1; i++)
-        x<cudaq::ctrl>(q[i], q[i + 1]);
-    mz(q);
-}
+using Eigen::MatrixXd;
 
-std::map<std::string, int> sample_bell(int n_qubits, int shots) {
-    auto result = cudaq::sample(shots, bell_kernel, n_qubits);
-    std::map<std::string, int> counts;
-    for (auto &[bitstring, count] : result)
-        counts[bitstring] = static_cast<int>(count);
-    return counts;
-}
+int main() {
+    MatrixXd m(2, 2);
 
-PYBIND11_MODULE(compute_dla, m) {
-    m.doc() = "CUDA-Q accelerated DLA computation";
-    m.def("sample_bell", &sample_bell,
-          py::arg("n_qubits"), py::arg("shots") = 1000,
-          "Sample a Bell state circuit and return bitstring -> count dict");
+    m(0, 0) = 1;
+    m(0, 1) = 2;
+    m(1, 0) = 3;
+    m(1, 1) = 4;
+
+    std::cout << m << std::endl;
 }

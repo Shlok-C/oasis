@@ -44,6 +44,11 @@ ketbra11 = [
 
 pauli_matrices = [I, X, Y, Z]
 
+dagger = lambda U: U.conj().T
+mpow = lambda M, n: np.linalg.matrix_power(M, n)
+
+adj_U = lambda A, U, n=1: mpow(dagger(U), n) @ A @ mpow(U, n)
+
 # n qubit pauli group
 def Pn(n_qubits):
     Pn_str = product(pauli_matrices, repeat=n_qubits)
@@ -141,4 +146,18 @@ def extract_generators(circuit):
                 
     fixed_gate = reduce(np.matmul, fixed_gates[::-1])
 
-    return generators, fixed_gate
+    # get effective generators from adjoints
+    
+    # num layers
+    L = sum(1 for inst in circuit.data if inst.name == 'barrier')
+
+    L_lie = 4 if nqubits % 3 == 0 else 2
+
+    G = []
+    for l in range(L):
+        G = G + list(adj_U(generators, fixed_gate, l))
+
+    G = np.unique(np.stack(G), axis=0)
+
+    
+    return G

@@ -1,3 +1,4 @@
+
 import numpy as np
 import scipy as sp
 
@@ -41,9 +42,6 @@ ketbra11 = [
     [0, 1]
 ]
 
-CX = np.kron(ketbra00, I) + np.kron(ketbra11, X)
-CZ = np.kron(ketbra00, I) + np.kron(ketbra11, Z)
-
 pauli_matrices = [I, X, Y, Z]
 
 # n qubit pauli group
@@ -62,6 +60,16 @@ SINGLE_QUBIT_GENERATORS = {
 
 SINGLE_QUBIT_MATRICES = {
     'h': H
+}
+
+# standard controlled gates
+CZ = np.kron(ketbra00, I) + np.kron(ketbra11, Z)
+CX = np.kron(ketbra00, I) + np.kron(ketbra11, X)
+
+CONTROLLED_GATES = {
+    'cx': X,
+    'cy': Y,
+    'cz': Z,
 }
 
 def CONTROLLED_GATE(control, target, nq, U=X):
@@ -87,31 +95,50 @@ TWO_QUBIT_GENERATORS = {
 }
 
 
-def extract_generators(circuit: qiskit.QuantumCircuit) -> list[np.ndarray]:
-    n = circuit.num_qubits
-    generators = []
+def extract_generators(circuit):
+    nqubits = circuit.num_qubits
+    gate_set = []
 
     for instruction in circuit.data:
-        gate_name = instruction.operation.name.lower()
-        qubits = [circuit.find_bit(q).index for q in instruction.qubits]
+        if instruction.name == 'barrier':
+            break
+        
+        gate = instruction.operation  # or instruction[0]
+        indices = [circuit.find_bit(q).index for q in instruction.qubits]
+        gate_set.append((gate.name.lower(), indices, not not instruction.params))
 
-        if gate_name in SINGLE_QUBIT_GENERATORS:
-            gen = SINGLE_QUBIT_GENERATORS[gate_name]
-            op = np.eye(1, dtype=complex)
-            for i in range(n):
-                op = np.kron(op, gen if i == qubits[0] else I)
-            generators.append(op)
+    # rotation layer
+    generators = []
+    for gate in gate_set:
+        if gate[2]:
+            # print(gate)
+            ops = [I] * nqubits
+            # print(gate[1])
+            if len(gate[1]) == 1:
+                # single qubit
+                ops[gate[1][0]] = SINGLE_QUBIT_GENERATORS[gate[0]]
+                
+                generators.append(reduce(np.kron, ops))
+            if len(gate[1]) == 2:
+                # 2 qubit rotations
+                pass
 
-        elif gate_name in TWO_QUBIT_GENERATORS:
-            op1, op2 = TWO_QUBIT_GENERATORS[gate_name]
-            op = np.eye(1, dtype=complex)
-            for i in range(n):
-                if i == qubits[0]:
-                    op = np.kron(op, op1)
-                elif i == qubits[1]:
-                    op = np.kron(op, op2)
-                else:
-                    op = np.kron(op, I)
-            generators.append(op)
+    # fixed gate layer
+    fixed_gates = []
+    for gate in gate_set:
+        if not gate[2]:
+            if len(gate[1]) == 1:
+                # single qubit fixed gates
+                pass
+            
+            if len(gate[1]) == 2:
+                # two qubit fixed gates
+                control = gate[1][0]
+                target = gate[1][1]
 
-    return generators
+                controlled_gate = CONTROLLED_GATE(control, target, nq=nqubits, U=CONTROLLED_GATES[gate[0]])
+                fixed_gates.append(controlled_gate)
+                
+    fixed_gate = reduce(np.matmul, fixed_gates[::-1])
+
+    return generators, fixed_gate

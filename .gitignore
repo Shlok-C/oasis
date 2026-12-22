@@ -15,7 +15,7 @@ __pycache__/
 .ipynb_checkpoints/
 
 # C++ build artifacts
-dla_compute/build/
+build/
 
 # local video project
 1M Video/

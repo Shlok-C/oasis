@@ -19,10 +19,17 @@ dependencies = [
     "tensorly>=0.9.0",
 ]
 
-
-[tool.hatch.build.targets.wheel]
-packages = ["oasis_dla"]
-
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["scikit-build-core>=0.10","pybind11>=3"]
+build-backend = "scikit_build_core.build"
+
+[tool.scikit-build]
+wheel.packages = ["oasis_dla"]
+cmake.source-dir = "oasis_dla/dla_compute"
+build-dir = "build/{wheel_tag}"
+# editable.rebuild = true    # recompile cpp auto on import
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "oasis_dla/dla_compute/**/*" }]
+# [tool.uv.extra-build-dependencies]
+# oasis = ["scikit_build_core.setuptools.build"]

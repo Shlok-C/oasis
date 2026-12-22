@@ -1,3 +1,0 @@
-/mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute/build/CMakeFiles/compute_dla.dir
-/mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute/build/CMakeFiles/edit_cache.dir
-/mnt/c/Users/shlok/Desktop/oasis/oasis_dla/dla_compute/build/CMakeFiles/rebuild_cache.dir

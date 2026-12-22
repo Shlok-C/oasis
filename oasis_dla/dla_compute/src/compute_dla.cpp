@@ -10,10 +10,11 @@
 
 namespace py = pybind11;
 
-using SpMat2C = Eigen::SparseMatrix<std::complex<float>>;
+using SpMatCXd = Eigen::SparseMatrix<std::complex<float>>;
+using MatXd = Eigen::MatrixXd;
 
-SpMat2C matmul(const SpMat2C& A, const SpMat2C& B) {
-    if (A.rows() != B.rows()) {
+SpMatCXd matmul(const SpMatCXd& A, const SpMatCXd& B) {
+    if (A.cols() != B.rows()) {
         throw std::invalid_argument("matrix dimensions must be compatible");
     }
 

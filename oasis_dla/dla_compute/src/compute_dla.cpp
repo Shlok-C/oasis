@@ -89,9 +89,17 @@ SpMatVec compute_dla_larocca(const SpMatVec& generators) {
             for (SpMat gen_0 : basis_prev) {
                 C = commutator(gen, gen_0);
 
-
+                SpMatVec basis_app = basis;
+                basis_app.push_back(C); 
+                if linear_indep(basis_app) {
+                    basis.push_back(C);
+                    basis_new.push_back(C);
+                }
             }
         }
+
+        size_new = basis_new.size();
+        basis_prev = basis_new;
     }
 
     return basis;

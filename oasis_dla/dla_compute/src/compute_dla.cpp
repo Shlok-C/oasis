@@ -2,27 +2,106 @@
 
 #include <pybind11/pybind11.h>
 #include <pybind11/eigen.h>
+#include <pybind11/stl.h>
+#include <pybind11/stl_bind.h>
 
 #include <Eigen/Sparse>
 #include <complex>
 
+#include <vector>
+#include <ranges>
 #include <iostream>
 
 namespace py = pybind11;
 
-using SpMatCXd = Eigen::SparseMatrix<std::complex<float>>;
-using MatXd = Eigen::MatrixXd;
+using int64 = std::int64_t;
 
-SpMatCXd matmul(const SpMatCXd& A, const SpMatCXd& B) {
-    if (A.cols() != B.rows()) {
-        throw std::invalid_argument("matrix dimensions must be compatible");
+using SpMat = Eigen::SparseMatrix<std::complex<float>>; // shorthand for complex sparse matrices
+using SpVec = Eigen::SparseVector<std::complex<float>>; // shorthand for complex sparse vectors
+using SpMatVec = std::vector<SpMat>; // shorthand for a list of sparse matrices
+
+// lie bracket for SU(n)
+SpMat commutator(const SpMat& A, const SpMat& B) {
+    return (A * B) - (B * A);
+}
+
+// helper function for reshaping sparse matrices
+SpMat reshape(const SpMat& og, int rows, int cols) {
+    SpMat new_mat(rows, cols);
+
+    new_mat.reserve(og.nonZeros());
+
+    using InnerIterator = SpMat::InnerIterator;
+    for (int k = 0; k < og.outerSize(); ++k) {
+        for (InnerIterator it(og, k); it; ++it) {
+            int64 pos = int64(it.col()) * og.rows() + it.row();
+
+            int col = int(pos / rows);
+            int row = int(pos % rows);
+
+            new_mat.insert(row, col) = it.value();
+        }
     }
 
-    return A * B;
+    new_mat.makeCompressed();
+    return new_mat;
 }
+
+// check if list of matrices are linearly independent or not
+bool linear_indep(const SpMatVec& S) {
+
+    int rows = S[0].cols() * S[0].cols();
+    int cols = S.size();
+    SpMat stacked_matrix(rows, cols);
+    // column stack the matrices
+
+    for (auto [index, mat] : std::views::enumerate(S)) {
+        int size = mat.cols() * mat.cols(); // same as rows in a square matrices
+        SpMat reshaped = reshape(mat, size, 1);
+
+        stacked_matrix.col(index) = reshaped;
+    }
+
+    // QR decomposition to get rank
+
+    stacked_matrix.makeCompressed(); 
+    Eigen::SparseQR<SpMat, Eigen::COLAMDOrdering<int>> qr;
+    qr.compute(stacked_matrix);
+    int rank = qr.rank();
+
+    return rank == stacked_matrix.cols();
+}
+
+// compute DLA w/ basic algorithm from larocca et al
+SpMatVec compute_dla_larocca(const SpMatVec& generators) {
+    
+    SpMatVec basis = generators;
+    SpMatVec basis_prev = generators;
+    SpMatVec basis_new;
+
+    SpMat C;
+    int size_new = 1;
+    
+    while (size_new > 0) {
+        basis_new = {};
+
+        for (SpMat gen : generators) {
+            for (SpMat gen_0 : basis_prev) {
+                C = commutator(gen, gen_0);
+
+
+            }
+        }
+    }
+
+    return basis;
+}
+
+SpMatVec compute_dla_fast(const SpMatVec& generators); 
 
 PYBIND11_MODULE(compute_dla, m) {
     m.doc() = "pybind11 matrix multiplication example";
 
-    m.def("matmul", &matmul, py::arg("A"), py::arg("B"));
+    m.def("reshape", &reshape, py::arg("Matrix"), py::arg("rows"), py::arg("cols"));
+    m.def("linear_indep", &linear_indep, py::arg("Matrix vector"));
 }

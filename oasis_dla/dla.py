@@ -44,6 +44,8 @@ def fast_numerical_construct_dla(generators):
 
     return dla
 
+
+# from larocca et al
 def construct_dla(generators):
     S = generators
     S_prev = generators

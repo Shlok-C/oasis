@@ -10,6 +10,7 @@
 
 #include <vector>
 #include <ranges>
+#include <cmath>
 #include <iostream>
 
 namespace py = pybind11;
@@ -19,6 +20,8 @@ using int64 = std::int64_t;
 using SpMat = Eigen::SparseMatrix<std::complex<float>>; // shorthand for complex sparse matrices
 using SpVec = Eigen::SparseVector<std::complex<float>>; // shorthand for complex sparse vectors
 using SpMatVec = std::vector<SpMat>; // shorthand for a list of sparse matrices
+
+/* helper functions */
 
 // lie bracket for SU(n)
 SpMat commutator(const SpMat& A, const SpMat& B) {
@@ -72,6 +75,21 @@ bool linear_indep(const SpMatVec& S) {
     return rank == stacked_matrix.cols();
 }
 
+// Hilbert Schmidt inner product Tr(A^dag B)
+double inner_product(const SpMat& A, const SpMat& B) {
+    return (A.adjoint() * B).diagonal().sum();
+}
+
+double norm1(const SpMat& A) {
+    return std::sqrt(inner_product(A, A));
+}
+
+double norm2(const SpMat& A) {
+    return A.norm();
+}
+
+/* DLA Algorithms*/
+
 // compute DLA w/ basic algorithm from larocca et al
 SpMatVec compute_dla_larocca(const SpMatVec& generators) {
     
@@ -105,6 +123,7 @@ SpMatVec compute_dla_larocca(const SpMatVec& generators) {
     return basis;
 }
 
+
 // fast numerical algorithm using the orthonormalization method in Iiyama (2025)
 SpMatVec compute_dla_fast_numerical(const SpMatVec& generators);
 
@@ -112,5 +131,7 @@ PYBIND11_MODULE(compute_dla, m) {
     m.doc() = "pybind11 matrix multiplication example";
 
     m.def("compute_dla_larocca", &compute_dla_larocca, py::arg("Generators"));
+    m.def("norm1", &norm1, py::arg("Matrix"));
+    m.def("norm2", &norm2, py::arg("Matrix"));
     // m.def("compute_dla_fast_numerical", &compute_dla_fast_numerical, py::arg("Generators"));
 }

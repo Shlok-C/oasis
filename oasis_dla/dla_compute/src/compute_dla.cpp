@@ -91,7 +91,7 @@ SpMatVec compute_dla_larocca(const SpMatVec& generators) {
 
                 SpMatVec basis_app = basis;
                 basis_app.push_back(C); 
-                if linear_indep(basis_app) {
+                if (linear_indep(basis_app)) {
                     basis.push_back(C);
                     basis_new.push_back(C);
                 }
@@ -105,11 +105,12 @@ SpMatVec compute_dla_larocca(const SpMatVec& generators) {
     return basis;
 }
 
-SpMatVec compute_dla_fast(const SpMatVec& generators); 
+// fast numerical algorithm using the orthonormalization method in Iiyama (2025)
+SpMatVec compute_dla_fast_numerical(const SpMatVec& generators);
 
 PYBIND11_MODULE(compute_dla, m) {
     m.doc() = "pybind11 matrix multiplication example";
 
-    m.def("reshape", &reshape, py::arg("Matrix"), py::arg("rows"), py::arg("cols"));
-    m.def("linear_indep", &linear_indep, py::arg("Matrix vector"));
+    m.def("compute_dla_larocca", &compute_dla_larocca, py::arg("Generators"));
+    // m.def("compute_dla_fast_numerical", &compute_dla_fast_numerical, py::arg("Generators"));
 }

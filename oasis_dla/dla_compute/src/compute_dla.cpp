@@ -76,16 +76,16 @@ bool linear_indep(const SpMatVec& S) {
 }
 
 // Hilbert Schmidt inner product Tr(A^dag B)
-double inner_product(const SpMat& A, const SpMat& B) {
-    return (A.adjoint() * B).diagonal().sum();
+std::complex<float> inner_product(const SpMat& A, const SpMat& B) {
+    return A.conjugate().cwiseProduct(B).sum();
 }
 
-double norm1(const SpMat& A) {
-    return std::sqrt(inner_product(A, A));
-}
-
-double norm2(const SpMat& A) {
-    return A.norm();
+SpMat project(const SpMat& g, const SpMatVec& V) {
+    SpMat projg_V(g.rows(), g.cols());
+    for (SpMat Vl : V) {
+        projg_V += inner_product(Vl, g) * Vl;
+    }
+    return projg_V;
 }
 
 /* DLA Algorithms*/
@@ -125,13 +125,43 @@ SpMatVec compute_dla_larocca(const SpMatVec& generators) {
 
 
 // fast numerical algorithm using the orthonormalization method in Iiyama (2025)
-SpMatVec compute_dla_fast_numerical(const SpMatVec& generators);
+SpMatVec compute_dla_fast_numerical(const SpMatVec& generators, const bool& ortho = false) {
+    SpMatVec basis;
+    SpMatVec ortho_basis;
+
+    for (SpMat g : generators) {
+        SpMat ortho_g = g - project(g, ortho_basis);
+        if (ortho_g.squaredNorm() != 0) {
+            basis.push_back(g);
+            ortho_basis.push_back(ortho_g / ortho_g.norm());
+        }
+    }
+
+    int l = 1;
+    int r = 0;
+
+    while (l < basis.size()) {
+        for (int m = 0; m == r; m++) {
+            SpMat h = commutator(basis[l], basis[m]);
+
+            SpMat ortho_h = h - project(h, ortho_basis);
+            if (ortho_h.squaredNorm() != 0) {
+                basis.push_back(h);
+                ortho_basis.push_back(ortho_h / ortho_h.norm());
+            }
+        }
+        r++;
+        if (r == l) {
+            l++;
+            r = 0;
+        }
+    }
+    return (ortho) ? ortho_basis : basis;
+}
 
 PYBIND11_MODULE(compute_dla, m) {
     m.doc() = "pybind11 matrix multiplication example";
 
     m.def("compute_dla_larocca", &compute_dla_larocca, py::arg("Generators"));
-    m.def("norm1", &norm1, py::arg("Matrix"));
-    m.def("norm2", &norm2, py::arg("Matrix"));
-    // m.def("compute_dla_fast_numerical", &compute_dla_fast_numerical, py::arg("Generators"));
+    m.def("compute_dla_fast_numerical", &compute_dla_fast_numerical, py::arg("Generators"), py::arg("orthonormal basis"));
 }

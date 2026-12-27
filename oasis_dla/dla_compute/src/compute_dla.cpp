@@ -128,33 +128,34 @@ SpMatVec compute_dla_larocca(const SpMatVec& generators) {
 SpMatVec compute_dla_fast_numerical(const SpMatVec& generators, const bool& ortho = false) {
     SpMatVec basis;
     SpMatVec ortho_basis;
+    const float tol = 1e-4f; 
 
+    // make sure initial generators are linearly independent
     for (SpMat g : generators) {
+        g /= g.norm();
         SpMat ortho_g = g - project(g, ortho_basis);
-        if (ortho_g.squaredNorm() != 0) {
+        if (ortho_g.norm() > tol) {
             basis.push_back(g);
             ortho_basis.push_back(ortho_g / ortho_g.norm());
         }
     }
 
+    // go through nested commutators
     int l = 1;
-    int r = 0;
-
+    
     while (l < basis.size()) {
-        for (int m = 0; m == r; m++) {
+        for (int m = 0; m < l; m++) {
             SpMat h = commutator(basis[l], basis[m]);
+            if (h.norm() <= tol) continue;
+            h /= h.norm();
 
             SpMat ortho_h = h - project(h, ortho_basis);
-            if (ortho_h.squaredNorm() != 0) {
+            if (ortho_h.norm() > tol) {
                 basis.push_back(h);
                 ortho_basis.push_back(ortho_h / ortho_h.norm());
             }
         }
-        r++;
-        if (r == l) {
-            l++;
-            r = 0;
-        }
+        l++;
     }
     return (ortho) ? ortho_basis : basis;
 }

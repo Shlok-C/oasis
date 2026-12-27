@@ -42,7 +42,7 @@ class Ansatz:
                             ansatz.rz(theta[n], qubit) # self.num_qubits + (len(rot) // 2) * layer + qubit
                             n += 1   
                 # entangling gates
-                if self.num_qubits > 1:
+                if self.num_qubits >= 2:
                     ansatz.cx(self.num_qubits-1, 0)
                     for qubit in range(self.num_qubits - 1):
                         ansatz.cx(qubit, qubit+1)

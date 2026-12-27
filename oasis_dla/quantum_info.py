@@ -100,8 +100,8 @@ TWO_QUBIT_GENERATORS = {
 }
 
 
-def extract_generators(circuit):
-    nqubits = circuit.num_qubits
+def extract_generators(circuit: qiskit.QuantumCircuit, pauli_string: bool = False) -> list[np.ndarray] | list[str]:
+    nqubits: int = circuit.num_qubits
     gate_set = []
 
     for instruction in circuit.data:
@@ -143,19 +143,22 @@ def extract_generators(circuit):
 
                 controlled_gate = CONTROLLED_GATE(control, target, nq=nqubits, U=CONTROLLED_GATES[gate[0]])
                 fixed_gates.append(controlled_gate)
-                
-    fixed_gate = reduce(np.matmul, fixed_gates[::-1])
-
-    # get effective generators from adjoints
-    
-    # num layers
-    L = sum(1 for inst in circuit.data if inst.name == 'barrier')
-
-    L_lie = 4 if nqubits % 3 == 0 else 2
 
     G = []
-    for l in range(L):
-        G = G + list(adj_U(generators, fixed_gate, l))
+
+    if fixed_gates:
+        fixed_gate = reduce(np.matmul, fixed_gates[::-1])
+
+        # num layers
+        L = sum(1 for inst in circuit.data if inst.name == 'barrier')
+
+        L_lie = 4 if nqubits % 3 == 0 else 2
+    
+        # get effective generators from adjoints
+        for l in range(L):
+            G = G + list(adj_U(generators, fixed_gate, l))
+    else:
+        G = generators
 
     G = np.unique(np.stack(G), axis=0)
 

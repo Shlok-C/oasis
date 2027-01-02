@@ -1,0 +1,15 @@
+import oasis_dla as oasis
+
+def main():
+
+    ansatz = oasis.Ansatz(num_qubits=3, layers=2)
+
+    generators = oasis.extract_generators(ansatz.circuit)
+
+    dla = oasis.compute_dla.compute_dla_fast_numerical(generators)
+
+    print(f"DLA: {dla}\ndim g = {len(dla)}")
+
+
+if __name__ == "__main__":
+    main()

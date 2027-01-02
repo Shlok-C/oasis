@@ -163,6 +163,18 @@ SpMatVec compute_dla_fast_numerical(const SpMatVec& generators, const bool& orth
 PYBIND11_MODULE(compute_dla, m) {
     m.doc() = "pybind11 matrix multiplication example";
 
-    m.def("compute_dla_larocca", &compute_dla_larocca, py::arg("Generators"));
-    m.def("compute_dla_fast_numerical", &compute_dla_fast_numerical, py::arg("Generators"), py::arg("orthonormal basis"));
+    m.def(
+        "compute_dla_larocca", 
+        &compute_dla_larocca, 
+        // py::call_guard<py::gil_scoped_release>(),
+        py::arg("Generators")
+    );
+
+    m.def(
+        "compute_dla_fast_numerical", 
+        &compute_dla_fast_numerical, 
+        // py::call_guard<py::gil_scoped_release>(),
+        py::arg("Generators"), 
+        py::arg("orthonormal basis") = false
+    );
 }

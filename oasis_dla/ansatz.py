@@ -6,8 +6,12 @@ from qiskit import QuantumCircuit
 from qiskit.circuit import Parameter, ParameterVector
 
 class Ansatz:
+    """
+    Hardware efficient Ansatz
+    
+    """
 
-    def __init__(self, num_qubits, layers=1, type="HEA", rotation="ry", no_barrier=False):
+    def __init__(self, num_qubits: int, layers: int=1, type: str="HEA", rotation: str="ry", no_barrier: bool=False):
         self.num_qubits = num_qubits
         self.type = type
         self.layers = layers
